@@ -1,0 +1,17 @@
+<!-- Plantilla documental. Named values deben configurarse en un entorno aparte; no se desplegó. -->
+<policies>
+    <inbound>
+        <base />
+        <validate-jwt header-name="Authorization" require-scheme="Bearer" failed-validation-httpcode="401" output-token-variable-name="jwt">
+            <openid-config url="{{openid-config-url}}" />
+            <audiences><audience>{{banking-audience}}</audience></audiences>
+            <required-claims><claim name="roles" match="any"><value>Fees.Reader</value></claim></required-claims>
+        </validate-jwt>
+        <rate-limit-by-key calls="30" renewal-period="60" counter-key="@(((Jwt)context.Variables[&quot;jwt&quot;]).Subject)" />
+        <set-header name="X-Correlation-Id" exists-action="override"><value>@(context.RequestId.ToString())</value></set-header>
+        <set-backend-service base-url="https://backend.invalid" />
+    </inbound>
+    <backend><base /></backend>
+    <outbound><base /></outbound>
+    <on-error><base /></on-error>
+</policies>

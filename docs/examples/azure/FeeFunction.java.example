@@ -1,0 +1,28 @@
+// Ejemplo didáctico separado: no forma parte del Maven del laboratorio, no desplegado.
+// Requiere el SDK Java de Azure Functions en un proyecto aparte y el dominio puro de fees.
+package example;
+
+import com.microsoft.azure.functions.*;
+import com.microsoft.azure.functions.annotation.*;
+import com.banking.lab13.ledger.domain.*;
+import com.banking.lab14.domain.*;
+import java.math.BigDecimal;
+import java.util.Optional;
+
+public class FeeFunction {
+    private final FeePolicy fees = new PercentageFee(new BigDecimal("0.01"), new BigDecimal("0.50"), new BigDecimal("10.00"));
+
+    @FunctionName("quoteFee")
+    public HttpResponseMessage run(
+            @HttpTrigger(name = "request", methods = HttpMethod.GET, authLevel = AuthorizationLevel.FUNCTION)
+            HttpRequestMessage<Optional<String>> request) {
+        try {
+            Money amount = new Money(new BigDecimal(request.getQueryParameters().getOrDefault("amount", "0")), "PEN");
+            BigDecimal fee = fees.fee(amount);
+            return request.createResponseBuilder(HttpStatus.OK).header("Content-Type", "application/json")
+                    .body("{\"currency\":\"PEN\",\"fee\":" + fee.toPlainString() + "}").build();
+        } catch (NumberFormatException | BankingProblem exception) {
+            return request.createResponseBuilder(HttpStatus.BAD_REQUEST).body("Invalid PEN amount").build();
+        }
+    }
+}
