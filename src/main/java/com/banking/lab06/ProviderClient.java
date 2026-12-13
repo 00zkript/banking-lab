@@ -10,7 +10,11 @@ import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 @Path("/api/lab06/providers")
 @Produces(MediaType.APPLICATION_JSON)
 public interface ProviderClient {
-    @GET @Path("/{name}")
-    ProviderQuote quote(@PathParam("name") ProviderName name, @QueryParam("delayMs") int delayMs,
-            @QueryParam("fail") boolean fail);
+    @GET
+    @Path("/{name}")
+    ProviderQuote quote(
+        @PathParam("name") ProviderName name,
+        @QueryParam("delayMs") int delayMs,
+        @QueryParam("fail") boolean fail
+    );
 }

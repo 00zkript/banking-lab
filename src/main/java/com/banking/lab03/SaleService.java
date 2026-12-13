@@ -14,6 +14,7 @@ import java.util.*;
 
 @ApplicationScoped
 public class SaleService {
+
     private final SaleStore store;
     private final ProductService catalog;
 
@@ -24,33 +25,50 @@ public class SaleService {
 
     @Transactional
     public StockView importProduct(UUID id) {
-        if (store.product(id, false) != null) throw new ApiException(409, "Product already imported");
+        if (store.product(id, false) != null) throw new ApiException(
+            409,
+            "Product already imported"
+        );
         var source = catalog.get(id);
         StockProduct product = new StockProduct();
         product.id = source.id();
         product.sku = source.sku();
         product.price = source.price();
         product.stock = source.stock();
-        if (store.importSnapshot(product) == 0) throw new ApiException(409, "Product already imported");
+        if (store.importSnapshot(product) == 0) throw new ApiException(
+            409,
+            "Product already imported"
+        );
         return stockView(product);
     }
 
     @Transactional
-    public StockView product(UUID id) { return stockView(requireProduct(id, false)); }
+    public StockView product(UUID id) {
+        return stockView(requireProduct(id, false));
+    }
 
     @Transactional
-    public SaleView create(@NotNull @Valid SaleRequest request) { return execute(request, FailurePoint.NONE); }
+    public SaleView create(@NotNull @Valid SaleRequest request) {
+        return execute(request, FailurePoint.NONE);
+    }
 
     @Transactional
-    public SaleView experiment(@NotNull @Valid SaleRequest request, FailurePoint failure) {
-        if (LaunchMode.current() == LaunchMode.NORMAL) throw new ApiException(404, "Test experiment disabled");
+    public SaleView experiment(
+        @NotNull @Valid SaleRequest request,
+        FailurePoint failure
+    ) {
+        if (LaunchMode.current() == LaunchMode.NORMAL) throw new ApiException(
+            404,
+            "Test experiment disabled"
+        );
         return execute(request, failure);
     }
 
     private SaleView execute(SaleRequest request, FailurePoint failure) {
         // Consolidate first, then acquire every product lock in the same UUID order.
         Map<UUID, Integer> quantities = new TreeMap<>();
-        for (SaleRequest.Line line : request.lines()) quantities.merge(line.productId(), line.quantity(), Integer::sum);
+        for (SaleRequest.Line line : request.lines())
+            quantities.merge(line.productId(), line.quantity(), Integer::sum);
         Sale sale = new Sale();
         sale.id = UUID.randomUUID();
         sale.status = SaleStatus.COMPLETED;
@@ -60,7 +78,10 @@ public class SaleService {
         int debits = 0;
         for (var entry : quantities.entrySet()) {
             StockProduct product = requireProduct(entry.getKey(), true);
-            if (product.stock < entry.getValue()) throw new ApiException(409, "Insufficient stock");
+            if (product.stock < entry.getValue()) throw new ApiException(
+                409,
+                "Insufficient stock"
+            );
             product.stock -= entry.getValue();
             SaleLine line = new SaleLine();
             line.id = UUID.randomUUID();
@@ -68,7 +89,9 @@ public class SaleService {
             line.productId = product.id;
             line.quantity = entry.getValue();
             line.unitPrice = product.price;
-            line.lineTotal = product.price.multiply(BigDecimal.valueOf(line.quantity));
+            line.lineTotal = product.price.multiply(
+                BigDecimal.valueOf(line.quantity)
+            );
             sale.total = sale.total.add(line.lineTotal);
             store.save(line);
             movement(sale.id, product.id, -line.quantity, "SALE");
@@ -79,7 +102,10 @@ public class SaleService {
             }
         }
         store.flush();
-        if (failure == FailurePoint.BEFORE_COMMIT) throw new ApiException(503, "Simulated failure before commit");
+        if (failure == FailurePoint.BEFORE_COMMIT) throw new ApiException(
+            503,
+            "Simulated failure before commit"
+        );
         return view(sale);
     }
 
@@ -109,19 +135,41 @@ public class SaleService {
 
     private SaleView view(Sale sale) {
         List<SaleView.Line> lines = new ArrayList<>();
-        for (SaleLine line : store.lines(sale.id)) lines.add(new SaleView.Line(
-                line.productId, line.quantity, line.unitPrice, line.lineTotal));
-        return new SaleView(sale.id, sale.status, "PEN", sale.total, sale.createdAt, List.copyOf(lines));
+        for (SaleLine line : store.lines(sale.id))
+            lines.add(
+                new SaleView.Line(
+                    line.productId,
+                    line.quantity,
+                    line.unitPrice,
+                    line.lineTotal
+                )
+            );
+        return new SaleView(
+            sale.id,
+            sale.status,
+            "PEN",
+            sale.total,
+            sale.createdAt,
+            List.copyOf(lines)
+        );
     }
 
     private StockProduct requireProduct(UUID id, boolean lock) {
         StockProduct product = store.product(id, lock);
-        if (product == null) throw new ApiException(404, "Product snapshot not found");
+        if (product == null) throw new ApiException(
+            404,
+            "Product snapshot not found"
+        );
         return product;
     }
 
     private StockView stockView(StockProduct product) {
-        return new StockView(product.id, product.sku, product.price, product.stock);
+        return new StockView(
+            product.id,
+            product.sku,
+            product.price,
+            product.stock
+        );
     }
 
     private void movement(UUID saleId, UUID productId, int delta, String kind) {

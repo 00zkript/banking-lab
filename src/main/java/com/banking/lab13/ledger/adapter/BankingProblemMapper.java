@@ -7,8 +7,15 @@ import jakarta.ws.rs.ext.*;
 
 @Provider
 public class BankingProblemMapper implements ExceptionMapper<BankingProblem> {
+
     public Response toResponse(BankingProblem exception) {
-        int status = switch (exception.reason()) { case INVALID -> 400; case MISSING -> 404; case CONFLICT -> 409; };
-        return Response.status(status).entity(new ApiError("HTTP_" + status, exception.getMessage())).build();
+        int status = switch (exception.reason()) {
+            case INVALID -> 400;
+            case MISSING -> 404;
+            case CONFLICT -> 409;
+        };
+        return Response.status(status)
+            .entity(new ApiError("HTTP_" + status, exception.getMessage()))
+            .build();
     }
 }

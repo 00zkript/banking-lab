@@ -10,5 +10,12 @@ public interface NotificationQueue {
     View get(UUID eventId);
 
     record Work(UUID eventId, UUID token, int attempt) {}
-    record View(UUID eventId, UUID operationId, String state, int attempts, String lastError) {}
+
+    record View(
+        UUID eventId,
+        UUID operationId,
+        String state,
+        int attempts,
+        String lastError
+    ) {}
 }

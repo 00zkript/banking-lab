@@ -7,8 +7,15 @@ import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class RecordNotification {
+
     private final NotificationQueue queue;
-    public RecordNotification(NotificationQueue queue) { this.queue = queue; }
+
+    public RecordNotification(NotificationQueue queue) {
+        this.queue = queue;
+    }
+
     @Transactional
-    public boolean accept(IntegrationEvent event) { return queue.accept(event); }
+    public boolean accept(IntegrationEvent event) {
+        return queue.accept(event);
+    }
 }

@@ -6,7 +6,13 @@ public interface NotificationProvider {
     void deliver(UUID eventId);
 
     class Unavailable extends RuntimeException {
-        public Unavailable(String message) { super(message); }
-        public Unavailable(String message, Throwable cause) { super(message, cause); }
+
+        public Unavailable(String message) {
+            super(message);
+        }
+
+        public Unavailable(String message, Throwable cause) {
+            super(message, cause);
+        }
     }
 }

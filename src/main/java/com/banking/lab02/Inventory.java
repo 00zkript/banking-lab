@@ -6,7 +6,13 @@ import java.util.UUID;
 @Entity
 @Table(name = "lab02_inventory")
 public class Inventory {
-    @Id public UUID id;
-    @Column(nullable = false) public int stock;
-    @Version public long version;
+
+    @Id
+    public UUID id;
+
+    @Column(nullable = false)
+    public int stock;
+
+    @Version
+    public long version;
 }

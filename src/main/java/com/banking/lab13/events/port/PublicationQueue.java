@@ -7,6 +7,19 @@ public interface PublicationQueue {
     boolean finish(Claim claim, boolean published);
     View get(UUID eventId);
 
-    record Claim(UUID eventId, UUID token, String key, String payload, int attempt) {}
-    record View(UUID eventId, UUID operationId, String state, int attempts, String lastError) {}
+    record Claim(
+        UUID eventId,
+        UUID token,
+        String key,
+        String payload,
+        int attempt
+    ) {}
+
+    record View(
+        UUID eventId,
+        UUID operationId,
+        String state,
+        int attempts,
+        String lastError
+    ) {}
 }

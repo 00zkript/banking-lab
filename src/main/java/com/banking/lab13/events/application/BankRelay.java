@@ -7,12 +7,21 @@ import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class BankRelay {
+
     private final PublicationQueue queue;
     private final EventPublisher publisher;
-    public BankRelay(PublicationQueue queue, EventPublisher publisher) { this.queue = queue; this.publisher = publisher; }
 
-    @Scheduled(every = "${lab13.relay.every:1s}", identity = "lab13-relay",
-            concurrentExecution = Scheduled.ConcurrentExecution.SKIP, skipExecutionIf = Scheduled.ApplicationNotRunning.class)
+    public BankRelay(PublicationQueue queue, EventPublisher publisher) {
+        this.queue = queue;
+        this.publisher = publisher;
+    }
+
+    @Scheduled(
+        every = "${lab13.relay.every:1s}",
+        identity = "lab13-relay",
+        concurrentExecution = Scheduled.ConcurrentExecution.SKIP,
+        skipExecutionIf = Scheduled.ApplicationNotRunning.class
+    )
     @Transactional(Transactional.TxType.NOT_SUPPORTED)
     public void tick() {
         for (int i = 0; i < 5; i++) {
@@ -23,5 +32,7 @@ public class BankRelay {
     }
 
     @Transactional(Transactional.TxType.NOT_SUPPORTED)
-    public boolean deliver(PublicationQueue.Claim claim) { return queue.finish(claim, publisher.publish(claim)); }
+    public boolean deliver(PublicationQueue.Claim claim) {
+        return queue.finish(claim, publisher.publish(claim));
+    }
 }

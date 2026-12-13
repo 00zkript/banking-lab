@@ -9,20 +9,31 @@ import org.jboss.logging.Logger;
 
 @ApplicationScoped
 public class OutboxRelay {
+
     private static final Logger LOG = Logger.getLogger(OutboxRelay.class);
     private final OutboxStore store;
     private final KafkaGateway gateway;
     private final String topic;
 
-    public OutboxRelay(OutboxStore store, KafkaGateway gateway,
-            @ConfigProperty(name = "lab12.topic", defaultValue = "lab12.sales") String topic) {
+    public OutboxRelay(
+        OutboxStore store,
+        KafkaGateway gateway,
+        @ConfigProperty(
+            name = "lab12.topic",
+            defaultValue = "lab12.sales"
+        ) String topic
+    ) {
         this.store = store;
         this.gateway = gateway;
         this.topic = topic;
     }
 
-    @Scheduled(every = "${lab12.relay.every:1s}", identity = "lab12-relay",
-            concurrentExecution = Scheduled.ConcurrentExecution.SKIP, skipExecutionIf = Scheduled.ApplicationNotRunning.class)
+    @Scheduled(
+        every = "${lab12.relay.every:1s}",
+        identity = "lab12-relay",
+        concurrentExecution = Scheduled.ConcurrentExecution.SKIP,
+        skipExecutionIf = Scheduled.ApplicationNotRunning.class
+    )
     @Transactional(Transactional.TxType.NOT_SUPPORTED)
     public void tick() {
         for (int i = 0; i < 5; i++) {
@@ -38,7 +49,11 @@ public class OutboxRelay {
             gateway.publish(topic, claim.key(), claim.payload());
         } catch (KafkaGateway.PublishFailed exception) {
             store.retry(claim);
-            LOG.warnf("Outbox send failed or uncertain: event=%s attempt=%d", claim.id(), claim.attempt());
+            LOG.warnf(
+                "Outbox send failed or uncertain: event=%s attempt=%d",
+                claim.id(),
+                claim.attempt()
+            );
             return false;
         }
         return store.sent(claim);

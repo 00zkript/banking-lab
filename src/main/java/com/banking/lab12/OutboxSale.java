@@ -8,7 +8,12 @@ import java.util.UUID;
 @Entity(name = "Lab12Sale")
 @Table(name = "lab12_sales")
 public class OutboxSale {
-    @Id public UUID id;
+
+    @Id
+    public UUID id;
+
     public BigDecimal total;
-    @Column(name = "created_at") public Instant createdAt;
+
+    @Column(name = "created_at")
+    public Instant createdAt;
 }

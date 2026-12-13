@@ -14,8 +14,23 @@ public interface Ledger {
     List<Movement> history(UUID accountId, int limit);
     Report report();
 
-    record Movement(UUID operationId, UUID accountId, BankCommand.Kind kind, BigDecimal delta,
-            BigDecimal balanceAfter, Instant occurredAt) {}
-    record Report(String currency, long accounts, BigDecimal balance, BigDecimal deposits, BigDecimal withdrawals,
-            long transfers, BigDecimal transferNet, boolean reconciled) {}
+    record Movement(
+        UUID operationId,
+        UUID accountId,
+        BankCommand.Kind kind,
+        BigDecimal delta,
+        BigDecimal balanceAfter,
+        Instant occurredAt
+    ) {}
+
+    record Report(
+        String currency,
+        long accounts,
+        BigDecimal balance,
+        BigDecimal deposits,
+        BigDecimal withdrawals,
+        long transfers,
+        BigDecimal transferNet,
+        boolean reconciled
+    ) {}
 }

@@ -5,4 +5,5 @@ import jakarta.enterprise.context.ApplicationScoped;
 import java.util.UUID;
 
 @ApplicationScoped
-public class InventoryRepository implements PanacheRepositoryBase<Inventory, UUID> {}
+public class InventoryRepository
+    implements PanacheRepositoryBase<Inventory, UUID> {}

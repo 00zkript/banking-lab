@@ -11,13 +11,18 @@ import jakarta.ws.rs.core.*;
 @Produces(MediaType.APPLICATION_JSON)
 @Blocking
 public class QuoteResource {
+
     private final QuoteService service;
 
-    public QuoteResource(QuoteService service) { this.service = service; }
+    public QuoteResource(QuoteService service) {
+        this.service = service;
+    }
 
     @POST
     public Response quote(@NotNull @Valid QuoteRequest request) {
         QuoteRun result = service.run(request);
-        return Response.status(result.bestPrice() == null ? 503 : 200).entity(result).build();
+        return Response.status(result.bestPrice() == null ? 503 : 200)
+            .entity(result)
+            .build();
     }
 }

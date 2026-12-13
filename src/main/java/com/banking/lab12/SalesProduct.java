@@ -7,7 +7,10 @@ import java.util.UUID;
 @Entity(name = "Lab12Product")
 @Table(name = "lab12_products")
 public class SalesProduct {
-    @Id public UUID id;
+
+    @Id
+    public UUID id;
+
     public String sku;
     public BigDecimal price;
     public int stock;

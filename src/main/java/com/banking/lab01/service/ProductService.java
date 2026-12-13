@@ -16,9 +16,12 @@ import java.util.*;
 
 @ApplicationScoped
 public class ProductService {
+
     private final ProductRepository products;
 
-    public ProductService(ProductRepository products) { this.products = products; }
+    public ProductService(ProductRepository products) {
+        this.products = products;
+    }
 
     @Transactional
     public ProductView create(@NotNull @Valid CreateProduct request) {
@@ -38,15 +41,20 @@ public class ProductService {
         return ProductMapper.toView(product);
     }
 
-    public ProductView get(UUID id) { return ProductMapper.toView(require(id)); }
+    public ProductView get(UUID id) {
+        return ProductMapper.toView(require(id));
+    }
 
     @Transactional
     public ProductView patch(UUID id, @NotNull @Valid PatchProduct request) {
         Product product = require(id);
         if (request.sku() != null) product.sku = request.sku();
         if (request.name() != null) product.name = request.name().strip();
-        if (request.description() != null) product.description = request.description();
-        if (request.price() != null) product.price = request.price().setScale(2);
+        if (request.description() != null) product.description =
+            request.description();
+        if (request.price() != null) product.price = request
+            .price()
+            .setScale(2);
         if (request.stock() != null) product.stock = request.stock();
         if (request.status() != null) product.status = request.status();
         product.updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
@@ -62,17 +70,33 @@ public class ProductService {
         return ProductMapper.toView(product);
     }
 
-    public ProductPage list(String name, String status, BigDecimal minPrice,
-            BigDecimal maxPrice, int page, int size) {
+    public ProductPage list(
+        String name,
+        String status,
+        BigDecimal minPrice,
+        BigDecimal maxPrice,
+        int page,
+        int size
+    ) {
         if (page < 0 || page > 100000 || size < 1 || size > 100) {
-            throw new ApiException(400, "page must be 0..100000 and size 1..100");
+            throw new ApiException(
+                400,
+                "page must be 0..100000 and size 1..100"
+            );
         }
-        if ((minPrice != null && minPrice.signum() < 0) ||
-                (maxPrice != null && maxPrice.signum() < 0) ||
-                (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0)) {
+        if (
+            (minPrice != null && minPrice.signum() < 0) ||
+            (maxPrice != null && maxPrice.signum() < 0) ||
+            (minPrice != null &&
+                maxPrice != null &&
+                minPrice.compareTo(maxPrice) > 0)
+        ) {
             throw new ApiException(400, "Invalid price range");
         }
-        if (name != null && name.length() > 160) throw new ApiException(400, "Name filter too long");
+        if (name != null && name.length() > 160) throw new ApiException(
+            400,
+            "Name filter too long"
+        );
         StringBuilder query = new StringBuilder("1=1");
         Map<String, Object> parameters = new HashMap<>();
         if (name != null && !name.isBlank()) {
@@ -81,32 +105,55 @@ public class ProductService {
         }
         if (status != null) {
             ProductStatus value;
-            try { value = ProductStatus.valueOf(status); }
-            catch (IllegalArgumentException exception) { throw new ApiException(400, "Invalid status"); }
+            try {
+                value = ProductStatus.valueOf(status);
+            } catch (IllegalArgumentException exception) {
+                throw new ApiException(400, "Invalid status");
+            }
             query.append(" and status = :status");
             parameters.put("status", value);
         }
-        if (minPrice != null) { query.append(" and price >= :min"); parameters.put("min", minPrice); }
-        if (maxPrice != null) { query.append(" and price <= :max"); parameters.put("max", maxPrice); }
+        if (minPrice != null) {
+            query.append(" and price >= :min");
+            parameters.put("min", minPrice);
+        }
+        if (maxPrice != null) {
+            query.append(" and price <= :max");
+            parameters.put("max", maxPrice);
+        }
         long total = products.count(query.toString(), parameters);
         List<ProductView> items = new ArrayList<>();
-        for (Product product : products.find(query + " order by createdAt, id", parameters)
-                .page(Page.of(page, size)).list()) {
+        for (Product product : products
+            .find(query + " order by createdAt, id", parameters)
+            .page(Page.of(page, size))
+            .list()) {
             items.add(ProductMapper.toView(product));
         }
         return new ProductPage(List.copyOf(items), total, page, size);
     }
 
     private Product require(UUID id) {
-        return products.findByIdOptional(id).orElseThrow(() -> new ApiException(404, "Product not found"));
+        return products
+            .findByIdOptional(id)
+            .orElseThrow(() -> new ApiException(404, "Product not found"));
     }
 
     private void flushUniqueSku() {
-        try { products.flush(); }
-        catch (jakarta.persistence.PersistenceException exception) {
-            for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
-                if (cause instanceof org.hibernate.exception.ConstraintViolationException constraint &&
-                        "lab01_products_sku_key".equals(constraint.getConstraintName())) {
+        try {
+            products.flush();
+        } catch (jakarta.persistence.PersistenceException exception) {
+            for (
+                Throwable cause = exception;
+                cause != null;
+                cause = cause.getCause()
+            ) {
+                if (
+                    cause instanceof
+                        org.hibernate.exception.ConstraintViolationException constraint &&
+                    "lab01_products_sku_key".equals(
+                        constraint.getConstraintName()
+                    )
+                ) {
                     throw new ApiException(409, "SKU already exists");
                 }
             }

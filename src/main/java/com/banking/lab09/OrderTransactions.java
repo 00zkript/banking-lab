@@ -10,9 +10,12 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class OrderTransactions {
+
     private final OrderStore orders;
 
-    public OrderTransactions(OrderStore orders) { this.orders = orders; }
+    public OrderTransactions(OrderStore orders) {
+        this.orders = orders;
+    }
 
     @Transactional
     public OrderCreated create(@NotNull @Valid OrderRequest request) {
@@ -22,7 +25,15 @@ public class OrderTransactions {
         order.amount = request.amount().setScale(2);
         order.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
         orders.persist(order);
-        return new OrderCreated(UUID.randomUUID(), "OrderCreated", 1, order.id, order.customerId,
-                order.amount, order.createdAt, UUID.randomUUID());
+        return new OrderCreated(
+            UUID.randomUUID(),
+            "OrderCreated",
+            1,
+            order.id,
+            order.customerId,
+            order.amount,
+            order.createdAt,
+            UUID.randomUUID()
+        );
     }
 }

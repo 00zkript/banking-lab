@@ -9,10 +9,15 @@ import jakarta.ws.rs.core.MediaType;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class InventoryResource {
+
     private final InventoryRunner runner;
 
-    public InventoryResource(InventoryRunner runner) { this.runner = runner; }
+    public InventoryResource(InventoryRunner runner) {
+        this.runner = runner;
+    }
 
     @POST
-    public RunResult run(@NotNull @Valid RunRequest request) { return runner.run(request); }
+    public RunResult run(@NotNull @Valid RunRequest request) {
+        return runner.run(request);
+    }
 }

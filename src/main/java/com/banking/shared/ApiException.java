@@ -1,6 +1,7 @@
 package com.banking.shared;
 
 public class ApiException extends RuntimeException {
+
     private final int status;
 
     public ApiException(int status, String message) {
@@ -8,5 +9,7 @@ public class ApiException extends RuntimeException {
         this.status = status;
     }
 
-    public int status() { return status; }
+    public int status() {
+        return status;
+    }
 }

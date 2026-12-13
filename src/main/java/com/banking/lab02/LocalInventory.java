@@ -6,6 +6,7 @@ import java.util.concurrent.locks.ReentrantLock;
 
 /** Isolated teaching state: volatile visibility alone does not make a reservation atomic. */
 public final class LocalInventory {
+
     private volatile int stock;
     private final AtomicInteger atomicStock;
     private final ReentrantLock lock = new ReentrantLock();
@@ -17,18 +18,23 @@ public final class LocalInventory {
         readBarrier = new CyclicBarrier(attempts);
     }
 
-    public Outcome reserve(Variant variant, int quantity) throws InterruptedException,
-            BrokenBarrierException, TimeoutException {
+    public Outcome reserve(Variant variant, int quantity)
+        throws InterruptedException, BrokenBarrierException, TimeoutException
+    {
         return switch (variant) {
             case NAIVE -> naive(quantity);
             case SYNCHRONIZED -> synchronizedReserve(quantity);
             case LOCK -> lockedReserve(quantity);
             case CAS -> casReserve(quantity);
-            default -> throw new IllegalArgumentException("Not a local variant");
+            default -> throw new IllegalArgumentException(
+                "Not a local variant"
+            );
         };
     }
 
-    private Outcome naive(int quantity) throws InterruptedException, BrokenBarrierException, TimeoutException {
+    private Outcome naive(int quantity)
+        throws InterruptedException, BrokenBarrierException, TimeoutException
+    {
         int observed = stock;
         readBarrier.await(10, TimeUnit.SECONDS);
         if (observed < quantity) return Outcome.INSUFFICIENT_STOCK;
@@ -48,7 +54,9 @@ public final class LocalInventory {
             if (stock < quantity) return Outcome.INSUFFICIENT_STOCK;
             stock -= quantity;
             return Outcome.SUCCESS;
-        } finally { lock.unlock(); }
+        } finally {
+            lock.unlock();
+        }
     }
 
     private Outcome casReserve(int quantity) {
@@ -60,5 +68,7 @@ public final class LocalInventory {
         return Outcome.SUCCESS;
     }
 
-    public int remaining(Variant variant) { return variant == Variant.CAS ? atomicStock.get() : stock; }
+    public int remaining(Variant variant) {
+        return variant == Variant.CAS ? atomicStock.get() : stock;
+    }
 }

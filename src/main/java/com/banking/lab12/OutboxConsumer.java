@@ -7,17 +7,23 @@ import org.eclipse.microprofile.reactive.messaging.*;
 
 @ApplicationScoped
 public class OutboxConsumer {
+
     private final EventCodec codec;
     private final OutboxInbox inbox;
 
-    public OutboxConsumer(EventCodec codec, OutboxInbox inbox) { this.codec = codec; this.inbox = inbox; }
+    public OutboxConsumer(EventCodec codec, OutboxInbox inbox) {
+        this.codec = codec;
+        this.inbox = inbox;
+    }
 
     @Incoming("outbox-effects")
     @Blocking
     @Acknowledgment(Acknowledgment.Strategy.POST_PROCESSING)
     public void consume(String body) {
         var event = codec.decode(body);
-        if (!"SaleCompleted".equals(event.type())) throw new EventCodec.InvalidEvent("UNSUPPORTED_TYPE", null);
+        if (
+            !"SaleCompleted".equals(event.type())
+        ) throw new EventCodec.InvalidEvent("UNSUPPORTED_TYPE", null);
         inbox.apply(event);
     }
 }

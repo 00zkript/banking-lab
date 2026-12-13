@@ -7,9 +7,12 @@ import java.util.UUID;
 /** Deliberately incorrect transaction boundaries, available only in test classes. */
 @ApplicationScoped
 public class TransactionProbe {
+
     private final SaleStore store;
 
-    public TransactionProbe(SaleStore store) { this.store = store; }
+    public TransactionProbe(SaleStore store) {
+        this.store = store;
+    }
 
     public static class CheckedFailure extends Exception {}
 
@@ -26,5 +29,7 @@ public class TransactionProbe {
     }
 
     @Transactional(Transactional.TxType.REQUIRES_NEW)
-    public void separateDebit(UUID id) { store.product(id, true).stock--; }
+    public void separateDebit(UUID id) {
+        store.product(id, true).stock--;
+    }
 }
