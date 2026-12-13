@@ -2,7 +2,16 @@
 
 Laboratorio educativo con Java 21, Quarkus, PostgreSQL y Kafka. Specs 00–14 implementados; evidencia y límites de cada verificación en [PROGRESS](docs/PROGRESS.md). Ejecución remota de GitHub Actions no confirmada.
 
-Desde la raíz, con Java 21 y Docker Compose disponibles:
+**[Lab 0 — Pruebas técnicas y algoritmos](docs/labs/00-algorithms.md)**: seis problemas
+resueltos, búsqueda lineal/binaria y cinco ordenamientos con ejemplos paso a paso.
+Java puro; puede estudiarse antes del bootstrap y ejecutarse sin Docker:
+
+```bash
+./mvnw -B -Dtest=AlgorithmsTest test
+java -cp target/classes com.banking.lab00.AlgorithmsDemo
+```
+
+Desde la raíz, con Java 21 y Docker Compose disponibles para los labs de infraestructura:
 
 ```bash
 java -version

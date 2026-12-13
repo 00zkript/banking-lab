@@ -503,3 +503,47 @@ Evidencia adicional:/tmp/banking-lab14-verify-lifecycle.log,
 /tmp/banking-lab14-runtime-{lifecycle,ci-local}.log,/tmp/banking-lab14-runtime-dev.jsonl
 y target/lab14/runtime.jsonl. Estado remoto aún NO CONFIRMADO,sin push ni recursos cloud.
 Spec14 finalizado con corrección de ciclo de vida;no hay otro spec en INDEX.md.
+
+
+## Lab 0 — Algoritmos y pruebas técnicas — 2026-12-13
+
+Estado: PASS; ampliación explícita solicitada por el usuario. Se conserva el bootstrap
+00 y se agrega specs/00-algorithms.md; no se ejecutan nuevos specs de infraestructura.
+Git inicial limpio. Inspeccionados POM, wrapper, fuentes y configuración existentes.
+Dependencias: Java 21, Wrapper y JUnit ya incluido; sin bibliotecas adicionales.
+Skills aplicadas: learning-guide, java-runtime-lab y banking-verification.
+
+Plan completado: contratos → funciones puras y demo → pruebas de invariantes y oráculos
+→ guía resuelta → enlaces e informe. Package com.banking.lab00; sin REST/SQL/Kafka ni
+transacciones. Null se rechaza; búsquedas retornan primer índice/-1; binaria requiere
+orden ascendente. Ordenamientos retornan copia con multiplicidades preservadas.
+Two Sum usa índices distintos y objetivo long; Kadane suma long y vacío OptionalLong.
+Texto exacto por code points, sin normalización; delimitadores solo ()[]{}.
+
+Implementado: Two Sum, palíndromo, anagramas, frecuencias for/Stream, delimitadores
+balanceados y Kadane; búsqueda lineal/binaria; burbuja/selección/inserción/merge/quick.
+Quick recurre por el lado menor para acotar pila, conservando peor tiempo cuadrático.
+
+| Comando | Estado | Evidencia |
+|---|---|---|
+| java -version | PASS | OpenJDK 21.0.13.1 |
+| ./mvnw -B -Dtest=AlgorithmsTest test | PASS | BUILD SUCCESS; 12 tests, 0 fallos/errores/omitidos |
+| java -cp target/classes com.banking.lab00.AlgorithmsDemo | PASS | 15 líneas; suma6, índices0/1, sorts[1,2,2,4,5], original[5,1,4,2,2] |
+| git diff --check | PASS | Sin errores de whitespace |
+| Suite completa test/verify e integración HTTP/DB/Kafka | NOT RUN | Verificación acotada al nuevo lab puro |
+
+Tests incluyen null, vacío, duplicados, negativos, extremos int/long y Unicode;
+200 fixtures deterministas con oráculos Arrays.sort, búsqueda lineal y fuerza bruta
+para Two Sum/Kadane; igualdad for/Stream; quick con 2000 ordenados y 2000 iguales.
+Avisos Maven de APIs obsoletas en labs anteriores, sin fallos. No se atribuye a esta
+ampliación una nueva ejecución de la suite completa ni de GitHub Actions.
+Logs: /tmp/banking-lab00-algorithms-{test,demo}.log; reporte JUnit en
+target/surefire-reports/TEST-com.banking.lab00.AlgorithmsTest.xml.
+
+Archivos: src/main/java/com/banking/lab00/{InterviewProblems,SearchAlgorithms,
+SortAlgorithms,AlgorithmsDemo}.java; AlgorithmsTest.java; specs/00-algorithms.md;
+docs/labs/00-algorithms.md; enlaces en README, INDEX y guía bootstrap; este progreso.
+Guía: ruta30/60/120min, seis problemas resueltos, trazas de búsquedas y cinco sorts,
+invariantes y complejidad, Java vs framework/Laravel/NestJS, comandos, evidencia,
+glosario, diez preguntas con respuesta y ejercicio sin solución. Sin bloqueos.
+Fin de la ampliación solicitada; sin cambios al POM, infraestructura ni otros labs.

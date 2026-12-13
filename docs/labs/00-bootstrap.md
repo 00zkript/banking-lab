@@ -1,5 +1,8 @@
 # LAB 00 — Entorno base
 
+Para practicar primero Java y entrevistas, consulta el [Lab 0 de algoritmos](00-algorithms.md),
+con problemas resueltos, búsquedas y ordenamientos ejecutables sin infraestructura.
+
 ## Problema, alcance y decisión
 
 Preparar el proyecto existente para laboratorios imperativos con Java 21 y Quarkus,

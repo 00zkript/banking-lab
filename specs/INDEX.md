@@ -2,6 +2,7 @@
 Ejecutar una a la vez. 00 es preparación. P0: 01–05, 09–11; P1: 06–08,12; P2:13–14. Dependencias mínimas indicadas.
 | Spec | Caso | Dependencias |
 |---|---|---|
+| [0 — Algoritmos](00-algorithms.md) | Pruebas técnicas, búsquedas y ordenamientos | Java 21 y Wrapper |
 | [00](00-bootstrap.md) | Entorno base | Ninguna |
 | [01](01-catalog.md) | Catálogo empresarial | 00 |
 | [02](02-inventory-concurrency.md) | Inventario concurrente | 01 |
