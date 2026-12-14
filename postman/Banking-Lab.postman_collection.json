@@ -1,0 +1,3490 @@
+{
+  "info": {
+    "name": "Banking Lab · Laboratorios 00–14",
+    "description": "Colección educativa para Quarkus en dev. Ejecuta carpetas completas en orden con Collection Runner, una iteración y sin paralelismo. Cada carpeta dependiente crea sus propios fixtures. Configura baseUrl y timeout 45000 ms. Ver postman/README.md. Labs 0 algoritmos,08 y10 son CLI. No incluye apagados de broker ni limpieza de datos. Los casos negativos esperan sus códigos reales.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "lab01Run",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab01ProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab03Run",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab03ProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab03SaleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab04Run",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab04ProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab04Response",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab05Reference",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab09EventId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab11EventId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab11AggregateId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab11CorrelationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab11OccurredAt",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab12Run",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab12ProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab12SaleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab12EventId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab12Poll",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "lab13Run",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sourceAccountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "targetAccountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab13Receipt",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab13EventId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lab13EventPoll",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "lab13NotificationPoll",
+      "value": "0",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.request.headers.has(\"X-Correlation-Id\")) {",
+          "    pm.request.headers.upsert({key: \"X-Correlation-Id\", value: pm.variables.replaceIn(\"{{$guid}}\")});",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 · Entorno y documentación",
+      "description": "Quarkus en dev. Algoritmos Lab 0 no tiene API: java -cp target/classes com.banking.lab00.AlgorithmsDemo. Swagger requiere perfil dev.",
+      "item": [
+        {
+          "name": "OpenAPI JSON",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/q/openapi",
+            "description": "OpenAPI JSON"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.openapi).to.match(/^3\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Swagger UI",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": "{{baseUrl}}/q/swagger-ui/",
+            "description": "Swagger UI"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Starter retirado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hello",
+            "description": "Starter retirado"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 · Catálogo",
+      "description": "Ejecutar en orden. Se crea un producto único por ejecución; al final se desactiva, sin borrar historial.",
+      "item": [
+        {
+          "name": "01 · Crear producto sintético",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products",
+            "description": "01 · Crear producto sintético",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"LAB01-{{lab01Run}}\",\n  \"name\": \"Postman lab01\",\n  \"description\": \"Synthetic Postman fixture\",\n  \"price\": \"10.50\",\n  \"stock\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"lab01Run\", pm.variables.replaceIn(\"{{$guid}}\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(10); pm.expect(body.currency).to.eql(\"PEN\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab01ProductId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Consultar producto",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products/{{lab01ProductId}}",
+            "description": "02 · Consultar producto"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 · Actualizar precio y stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products/{{lab01ProductId}}",
+            "description": "03 · Actualizar precio y stock",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"11.25\",\n  \"stock\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.price).to.eql(11.25); pm.expect(body.stock).to.eql(9);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 · Buscar y paginar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products?name=Postman%20lab01&status=ACTIVE&minPrice=11&maxPrice=12&page=0&size=10",
+            "description": "04 · Buscar y paginar"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.total).to.be.at.least(1); pm.expect(body.items).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 · SKU repetido → conflicto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products",
+            "description": "05 · SKU repetido → conflicto",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"LAB01-{{lab01Run}}\",\n  \"name\": \"Duplicate fixture\",\n  \"price\": \"10.50\",\n  \"stock\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 · Stock negativo → validación",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products/{{lab01ProductId}}",
+            "description": "06 · Stock negativo → validación",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 · Desactivar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products/{{lab01ProductId}}/deactivate",
+            "description": "07 · Desactivar"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.status).to.eql(\"INACTIVE\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 · Producto inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products/00000000-0000-0000-0000-000000000000",
+            "description": "08 · Producto inexistente"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Inventario concurrente",
+      "description": "Una ejecución a la vez; fixtures aisladas. NAIVE es una demostración incorrecta disponible en dev/test. Timeout de request recomendado: 45000 ms.",
+      "item": [
+        {
+          "name": "SYNCHRONIZED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab02/run",
+            "description": "SYNCHRONIZED",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variant\": \"SYNCHRONIZED\",\n  \"attempts\": 100,\n  \"initialStock\": 10,\n  \"quantity\": 1,\n  \"maxRetries\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.successes).to.eql(10); pm.expect(body.insufficientStock).to.eql(90); pm.expect(body.conflicts).to.eql(0); pm.expect(body.remainingStock).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "LOCK",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab02/run",
+            "description": "LOCK",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variant\": \"LOCK\",\n  \"attempts\": 100,\n  \"initialStock\": 10,\n  \"quantity\": 1,\n  \"maxRetries\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.successes).to.eql(10); pm.expect(body.insufficientStock).to.eql(90); pm.expect(body.conflicts).to.eql(0); pm.expect(body.remainingStock).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab02/run",
+            "description": "CAS",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variant\": \"CAS\",\n  \"attempts\": 100,\n  \"initialStock\": 10,\n  \"quantity\": 1,\n  \"maxRetries\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.successes).to.eql(10); pm.expect(body.insufficientStock).to.eql(90); pm.expect(body.conflicts).to.eql(0); pm.expect(body.remainingStock).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OPTIMISTIC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab02/run",
+            "description": "OPTIMISTIC",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variant\": \"OPTIMISTIC\",\n  \"attempts\": 100,\n  \"initialStock\": 10,\n  \"quantity\": 1,\n  \"maxRetries\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.successes).to.eql(10); pm.expect(body.insufficientStock).to.eql(90); pm.expect(body.conflicts).to.eql(0); pm.expect(body.remainingStock).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PESSIMISTIC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab02/run",
+            "description": "PESSIMISTIC",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variant\": \"PESSIMISTIC\",\n  \"attempts\": 100,\n  \"initialStock\": 10,\n  \"quantity\": 1,\n  \"maxRetries\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.successes).to.eql(10); pm.expect(body.insufficientStock).to.eql(90); pm.expect(body.conflicts).to.eql(0); pm.expect(body.remainingStock).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CONDITIONAL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab02/run",
+            "description": "CONDITIONAL",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variant\": \"CONDITIONAL\",\n  \"attempts\": 100,\n  \"initialStock\": 10,\n  \"quantity\": 1,\n  \"maxRetries\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.successes).to.eql(10); pm.expect(body.insufficientStock).to.eql(90); pm.expect(body.conflicts).to.eql(0); pm.expect(body.remainingStock).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "NAIVE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab02/run",
+            "description": "NAIVE",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variant\": \"NAIVE\",\n  \"attempts\": 100,\n  \"initialStock\": 10,\n  \"quantity\": 1,\n  \"maxRetries\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.successes).to.eql(100); pm.expect(body.remainingStock).to.eql(9);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Límite inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab02/run",
+            "description": "Límite inválido",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variant\": \"CAS\",\n  \"attempts\": 101,\n  \"initialStock\": 10,\n  \"quantity\": 1,\n  \"maxRetries\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Ventas transaccionales",
+      "description": "Carpeta autónoma: crea catálogo, importa snapshot, vende, cancela dos veces y comprueba reposición única.",
+      "item": [
+        {
+          "name": "01 · Crear producto sintético",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products",
+            "description": "01 · Crear producto sintético",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"LAB03-{{lab03Run}}\",\n  \"name\": \"Postman lab03\",\n  \"description\": \"Synthetic Postman fixture\",\n  \"price\": \"10.50\",\n  \"stock\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"lab03Run\", pm.variables.replaceIn(\"{{$guid}}\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(10); pm.expect(body.currency).to.eql(\"PEN\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab03ProductId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Importar snapshot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab03/products/{{lab03ProductId}}/import",
+            "description": "02 · Importar snapshot"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 · Vender y consolidar líneas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab03/sales",
+            "description": "03 · Vender y consolidar líneas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"productId\": \"{{lab03ProductId}}\",\n      \"quantity\": 1\n    },\n    {\n      \"productId\": \"{{lab03ProductId}}\",\n      \"quantity\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.total).to.eql(31.5); pm.expect(body.lines.length).to.eql(1); pm.expect(body.lines[0].quantity).to.eql(3);",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab03SaleId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 · Consultar venta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab03/sales/{{lab03SaleId}}",
+            "description": "04 · Consultar venta"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.total).to.eql(31.5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 · Stock de ventas descontado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab03/products/{{lab03ProductId}}",
+            "description": "05 · Stock de ventas descontado"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(7);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 · Catálogo conserva stock",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products/{{lab03ProductId}}",
+            "description": "06 · Catálogo conserva stock"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 · Stock insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab03/sales",
+            "description": "07 · Stock insuficiente",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"productId\": \"{{lab03ProductId}}\",\n      \"quantity\": 100\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 · Cancelar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab03/sales/{{lab03SaleId}}/cancel",
+            "description": "08 · Cancelar"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.status).to.eql(\"CANCELLED\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 · Cancelar otra vez",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab03/sales/{{lab03SaleId}}/cancel",
+            "description": "09 · Cancelar otra vez"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.status).to.eql(\"CANCELLED\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 · Stock repuesto una sola vez",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab03/products/{{lab03ProductId}}",
+            "description": "10 · Stock repuesto una sola vez"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 · Idempotencia de checkout",
+      "description": "Carpeta autónoma. Mantener lab04Run entre checkout/replay/conflicto. El replay debe conservar exactamente venta y pago.",
+      "item": [
+        {
+          "name": "01 · Crear producto sintético",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products",
+            "description": "01 · Crear producto sintético",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"LAB04-{{lab04Run}}\",\n  \"name\": \"Postman lab04\",\n  \"description\": \"Synthetic Postman fixture\",\n  \"price\": \"10.50\",\n  \"stock\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"lab04Run\", pm.variables.replaceIn(\"{{$guid}}\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(10); pm.expect(body.currency).to.eql(\"PEN\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab04ProductId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Importar snapshot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab03/products/{{lab04ProductId}}/import",
+            "description": "02 · Importar snapshot"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 · Checkout inicial",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{lab04Run}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "checkout-1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab04/sales",
+            "description": "03 · Checkout inicial",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"productId\": \"{{lab04ProductId}}\",\n      \"quantity\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.sale.total).to.eql(21); pm.expect(pm.response.headers.get(\"Idempotency-Replayed\")).to.eql(\"false\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab04Response\", JSON.stringify(body));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 · Repetir misma clave y payload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{lab04Run}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "checkout-1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab04/sales",
+            "description": "04 · Repetir misma clave y payload",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"productId\": \"{{lab04ProductId}}\",\n      \"quantity\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body).to.deep.eql(JSON.parse(pm.collectionVariables.get(\"lab04Response\"))); pm.expect(pm.response.headers.get(\"Idempotency-Replayed\")).to.eql(\"true\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 · Misma clave y distinto payload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{lab04Run}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "checkout-1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab04/sales",
+            "description": "05 · Misma clave y distinto payload",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"productId\": \"{{lab04ProductId}}\",\n      \"quantity\": 3\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 · Verificar un solo descuento",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab03/products/{{lab04ProductId}}",
+            "description": "06 · Verificar un solo descuento"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(8);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 · Reportes",
+      "description": "Compara resultados FOR/STREAM/SQL sobre el mismo fixture de 1000 ventas. La variante FOR guarda la referencia para las siguientes.",
+      "item": [
+        {
+          "name": "FOR",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab05/reports?size=1000&strategy=FOR",
+            "description": "FOR"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.result.rawSales).to.eql(1000);",
+                  "});",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"lab05Reference\", JSON.stringify(body.result));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "STREAM",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab05/reports?size=1000&strategy=STREAM",
+            "description": "STREAM"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.result).to.deep.eql(JSON.parse(pm.collectionVariables.get(\"lab05Reference\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SQL",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab05/reports?size=1000&strategy=SQL",
+            "description": "SQL"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.result).to.deep.eql(JSON.parse(pm.collectionVariables.get(\"lab05Reference\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fixture vacío",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab05/reports?size=0&strategy=FOR",
+            "description": "Fixture vacío"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.result.total).to.eql(0); pm.expect(body.result.uniqueSales).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tamaño no soportado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab05/reports?size=1&strategy=FOR",
+            "description": "Tamaño no soportado"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 · Proveedores y Futures",
+      "description": "Cinco proveedores locales. El timeout global es un caso negativo esperado (503), no una caída externa.",
+      "item": [
+        {
+          "name": "Proveedor local ALPHA",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab06/providers/ALPHA?delayMs=10&fail=false",
+            "description": "Proveedor local ALPHA"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.currency).to.eql(\"PEN\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEQUENTIAL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab06/quotes",
+            "description": "SEQUENTIAL",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"SEQUENTIAL\",\n  \"globalTimeoutMs\": 3000,\n  \"providers\": [\n    {\n      \"name\": \"ALPHA\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"BRAVO\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"CHARLIE\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"DELTA\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"ECHO\",\n      \"delayMs\": 10,\n      \"fail\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.results.filter(r => r.status === \"SUCCESS\").length).to.eql(5); pm.expect(body.bestPrice).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "FUTURE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab06/quotes",
+            "description": "FUTURE",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"FUTURE\",\n  \"globalTimeoutMs\": 3000,\n  \"providers\": [\n    {\n      \"name\": \"ALPHA\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"BRAVO\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"CHARLIE\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"DELTA\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"ECHO\",\n      \"delayMs\": 10,\n      \"fail\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.results.filter(r => r.status === \"SUCCESS\").length).to.eql(5); pm.expect(body.bestPrice).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "COMPLETABLE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab06/quotes",
+            "description": "COMPLETABLE",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"COMPLETABLE\",\n  \"globalTimeoutMs\": 3000,\n  \"providers\": [\n    {\n      \"name\": \"ALPHA\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"BRAVO\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"CHARLIE\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"DELTA\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"ECHO\",\n      \"delayMs\": 10,\n      \"fail\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.results.filter(r => r.status === \"SUCCESS\").length).to.eql(5); pm.expect(body.bestPrice).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "FIRST_VALID con BRAVO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab06/quotes",
+            "description": "FIRST_VALID con BRAVO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"FIRST_VALID\",\n  \"globalTimeoutMs\": 3000,\n  \"providers\": [\n    {\n      \"name\": \"ALPHA\",\n      \"delayMs\": 10,\n      \"fail\": true\n    },\n    {\n      \"name\": \"BRAVO\",\n      \"delayMs\": 10,\n      \"fail\": false\n    },\n    {\n      \"name\": \"CHARLIE\",\n      \"delayMs\": 10,\n      \"fail\": true\n    },\n    {\n      \"name\": \"DELTA\",\n      \"delayMs\": 10,\n      \"fail\": true\n    },\n    {\n      \"name\": \"ECHO\",\n      \"delayMs\": 10,\n      \"fail\": true\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.selectedProvider).to.eql(\"BRAVO\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deadline global agotado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab06/quotes",
+            "description": "Deadline global agotado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"FUTURE\",\n  \"globalTimeoutMs\": 20,\n  \"providers\": [\n    {\n      \"name\": \"ALPHA\",\n      \"delayMs\": 1000,\n      \"fail\": false\n    },\n    {\n      \"name\": \"BRAVO\",\n      \"delayMs\": 1000,\n      \"fail\": false\n    },\n    {\n      \"name\": \"CHARLIE\",\n      \"delayMs\": 1000,\n      \"fail\": false\n    },\n    {\n      \"name\": \"DELTA\",\n      \"delayMs\": 1000,\n      \"fail\": false\n    },\n    {\n      \"name\": \"ECHO\",\n      \"delayMs\": 1000,\n      \"fail\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.bestPrice).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 · Virtual threads",
+      "description": "Solo dev/test, una ejecución a la vez. 100 tareas por request para una exploración acotada.",
+      "item": [
+        {
+          "name": "SEQUENTIAL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab07/run",
+            "description": "SEQUENTIAL",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"SEQUENTIAL\",\n  \"workload\": \"IO\",\n  \"tasks\": 100,\n  \"delayMs\": 1,\n  \"limit\": 20,\n  \"failEvery\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.completed).to.eql(100); pm.expect(body.successes).to.eql(100); pm.expect(body.errors).to.eql(0); pm.expect(body.checksum).to.eql(5050); pm.expect(body.requestVirtual).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POOL_10",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab07/run",
+            "description": "POOL_10",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"POOL_10\",\n  \"workload\": \"IO\",\n  \"tasks\": 100,\n  \"delayMs\": 1,\n  \"limit\": 20,\n  \"failEvery\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.completed).to.eql(100); pm.expect(body.successes).to.eql(100); pm.expect(body.errors).to.eql(0); pm.expect(body.checksum).to.eql(5050); pm.expect(body.requestVirtual).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POOL_50",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab07/run",
+            "description": "POOL_50",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"POOL_50\",\n  \"workload\": \"IO\",\n  \"tasks\": 100,\n  \"delayMs\": 1,\n  \"limit\": 20,\n  \"failEvery\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.completed).to.eql(100); pm.expect(body.successes).to.eql(100); pm.expect(body.errors).to.eql(0); pm.expect(body.checksum).to.eql(5050); pm.expect(body.requestVirtual).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VIRTUAL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab07/run",
+            "description": "VIRTUAL",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"VIRTUAL\",\n  \"workload\": \"IO\",\n  \"tasks\": 100,\n  \"delayMs\": 1,\n  \"limit\": 20,\n  \"failEvery\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.completed).to.eql(100); pm.expect(body.successes).to.eql(100); pm.expect(body.errors).to.eql(0); pm.expect(body.checksum).to.eql(5050); pm.expect(body.requestVirtual).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VIRTUAL_LIMITED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab07/run",
+            "description": "VIRTUAL_LIMITED",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"VIRTUAL_LIMITED\",\n  \"workload\": \"IO\",\n  \"tasks\": 100,\n  \"delayMs\": 1,\n  \"limit\": 20,\n  \"failEvery\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.completed).to.eql(100); pm.expect(body.successes).to.eql(100); pm.expect(body.errors).to.eql(0); pm.expect(body.checksum).to.eql(5050); pm.expect(body.requestVirtual).to.eql(true); pm.expect(body.maximumConcurrency).to.be.at.most(20);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CPU con fallos simulados",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab07/run",
+            "description": "CPU con fallos simulados",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"VIRTUAL_LIMITED\",\n  \"workload\": \"CPU\",\n  \"tasks\": 100,\n  \"delayMs\": 0,\n  \"limit\": 20,\n  \"failEvery\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.completed).to.eql(100); pm.expect(body.successes).to.eql(90); pm.expect(body.errors).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 · Memoria — solo consola",
+      "description": "No tiene endpoints HTTP. Ejecutar bash scripts/lab08-memory.sh y leer docs/labs/08-jvm-memory.md. Postman no reemplaza el diagnóstico de heap/proceso hijo.",
+      "item": []
+    },
+    {
+      "name": "09 · Pedidos y Kafka",
+      "description": "Requiere bash scripts/lab09-topics.sh. HTTP 202 confirma publicación; observar efectos de consumidores con SQL/CLI según guía09.",
+      "item": [
+        {
+          "name": "SYNC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab09/orders?mode=SYNC",
+            "description": "SYNC",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{$guid}}\",\n  \"amount\": \"50.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.type).to.eql(\"OrderCreated\"); pm.expect(body.version).to.eql(1); pm.expect(body.amount).to.eql(50);",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab09EventId\", body.eventId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "KAFKA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab09/orders?mode=KAFKA",
+            "description": "KAFKA",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{$guid}}\",\n  \"amount\": \"50.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.type).to.eql(\"OrderCreated\"); pm.expect(body.version).to.eql(1); pm.expect(body.amount).to.eql(50);",
+                  "});",
+                  "if (pm.response.code === 202) pm.collectionVariables.set(\"lab09EventId\", body.eventId);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 · Particiones — solo consola",
+      "description": "No tiene endpoints HTTP. Ejecutar bash scripts/lab10-partitions.sh y leer docs/labs/10-kafka-partitions.md. No se modifica infraestructura desde Postman.",
+      "item": []
+    },
+    {
+      "name": "11 · Inbox, duplicados y DLQ",
+      "description": "Solo dev/test. Requiere bash scripts/lab11-topics.sh. Se envía el mismo eventId dos veces y un JSON inválido a propósito; comprobar deduplicación/DLQ con SQL y Kafka según guía11. Un ack HTTP no certifica el efecto del consumidor.",
+      "item": [
+        {
+          "name": "01 · Publicar evento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Event-Key",
+                "value": "{{lab11AggregateId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab11/events",
+            "description": "01 · Publicar evento",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{lab11EventId}}\",\n  \"type\": \"OrderRecorded\",\n  \"version\": 1,\n  \"aggregateId\": \"{{lab11AggregateId}}\",\n  \"amount\": \"5.00\",\n  \"currency\": \"PEN\",\n  \"occurredAt\": \"{{lab11OccurredAt}}\",\n  \"correlationId\": \"{{lab11CorrelationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"lab11EventId\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"lab11AggregateId\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"lab11CorrelationId\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"lab11OccurredAt\", new Date().toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.partition).to.eql(0); pm.expect(body.offset).to.be.at.least(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Publicar duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Event-Key",
+                "value": "{{lab11AggregateId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab11/events",
+            "description": "02 · Publicar duplicado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{lab11EventId}}\",\n  \"type\": \"OrderRecorded\",\n  \"version\": 1,\n  \"aggregateId\": \"{{lab11AggregateId}}\",\n  \"amount\": \"5.00\",\n  \"currency\": \"PEN\",\n  \"occurredAt\": \"{{lab11OccurredAt}}\",\n  \"correlationId\": \"{{lab11CorrelationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.partition).to.eql(0); pm.expect(body.offset).to.be.at.least(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 · Mensaje inválido hacia DLQ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Event-Key",
+                "value": "invalid-fixture"
+              },
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab11/events",
+            "description": "03 · Mensaje inválido hacia DLQ",
+            "body": {
+              "mode": "raw",
+              "raw": "invalid-json-{{lab11EventId}}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.partition).to.eql(0); pm.expect(body.offset).to.be.at.least(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 · Replay auditado del evento válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab11/replay",
+            "description": "04 · Replay auditado del evento válido",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": {\n    \"eventId\": \"{{lab11EventId}}\",\n    \"type\": \"OrderRecorded\",\n    \"version\": 1,\n    \"aggregateId\": \"{{lab11AggregateId}}\",\n    \"amount\": \"5.00\",\n    \"currency\": \"PEN\",\n    \"occurredAt\": \"{{lab11OccurredAt}}\",\n    \"correlationId\": \"{{lab11CorrelationId}}\"\n  },\n  \"reason\": \"Synthetic Postman replay for deduplication study\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.partition).to.eql(0); pm.expect(body.offset).to.be.at.least(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12 · Ventas con Outbox",
+      "description": "Carpeta autónoma. Requiere bash scripts/lab12-topics.sh. El Runner espera SENT con límite; no detiene Kafka. Efectos finales de Inbox se inspeccionan con SQL según guía12.",
+      "item": [
+        {
+          "name": "01 · Crear producto sintético",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab01/products",
+            "description": "01 · Crear producto sintético",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"LAB12-{{lab12Run}}\",\n  \"name\": \"Postman lab12\",\n  \"description\": \"Synthetic Postman fixture\",\n  \"price\": \"10.50\",\n  \"stock\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"lab12Run\", pm.variables.replaceIn(\"{{$guid}}\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(10); pm.expect(body.currency).to.eql(\"PEN\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab12ProductId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Importar snapshot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab12/products/{{lab12ProductId}}/import",
+            "description": "02 · Importar snapshot"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 · Confirmar venta y Outbox",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab12/sales",
+            "description": "03 · Confirmar venta y Outbox",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"productId\": \"{{lab12ProductId}}\",\n      \"quantity\": 3\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.sale.total).to.eql(31.5);",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab12SaleId\", body.sale.id);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab12EventId\", body.eventId);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab12Poll\", 0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 · Consultar venta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab12/sales/{{lab12SaleId}}",
+            "description": "04 · Consultar venta"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.total).to.eql(31.5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 · Verificar stock",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab12/products/{{lab12ProductId}}",
+            "description": "05 · Verificar stock"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.stock).to.eql(7);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 · Esperar Outbox SENT",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab12/outbox/{{lab12EventId}}",
+            "description": "Collection Runner/Newman: hasta 30 consultas separadas 500 ms. Send manual: repetir hasta estado final. Timeout de HTTP independiente de este límite."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const count = Number(pm.collectionVariables.get(\"lab12Poll\") || 0) + 1;",
+                  "pm.collectionVariables.set(\"lab12Poll\", count);",
+                  "const body = pm.response.json();",
+                  "const complete = pm.response.code === 200 && body.state === \"SENT\";",
+                  "pm.test(\"Respuesta de seguimiento válida\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (!complete && count < 30 && pm.response.code === 200) {",
+                  "    pm.execution.setNextRequest(pm.info.requestId);",
+                  "    setTimeout(() => {}, 500);",
+                  "} else {",
+                  "    pm.test(\"Estado final SENT antes del límite\", () => {",
+                  "        pm.expect(pm.response.code).to.eql(200);",
+                  "        pm.expect(body.state).to.eql(\"SENT\");",
+                  "    });",
+                  "    pm.collectionVariables.set(\"lab12Poll\", 0);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "13 · Banca, replay y notificación",
+      "description": "Carpeta autónoma. Requiere bash scripts/lab13-topics.sh. Flujo: depósito100, retiro10, transferencia25; saldos65/25. Repetir toda la carpeta crea cuentas nuevas. Se conserva historial sintético.",
+      "item": [
+        {
+          "name": "01 · Abrir cuenta origen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/accounts",
+            "description": "01 · Abrir cuenta origen",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"owner\": \"Postman source {{lab13Run}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"lab13Run\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.balance).to.eql(0);",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"sourceAccountId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Abrir cuenta destino",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/accounts",
+            "description": "02 · Abrir cuenta destino",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"owner\": \"Postman target {{lab13Run}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.balance).to.eql(0);",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"targetAccountId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 · deposits",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{lab13Run}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "deposits"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/accounts/{{sourceAccountId}}/deposits",
+            "description": "03 · deposits",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"100.00\",\n  \"currency\": \"PEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.operationId).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 · withdrawals",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{lab13Run}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "withdrawals"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/accounts/{{sourceAccountId}}/withdrawals",
+            "description": "04 · withdrawals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"10.00\",\n  \"currency\": \"PEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.operationId).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 · Transferir 25 PEN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{lab13Run}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "transfer"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/transfers",
+            "description": "05 · Transferir 25 PEN",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceId\": \"{{sourceAccountId}}\",\n  \"targetId\": \"{{targetAccountId}}\",\n  \"amount\": \"25.00\",\n  \"currency\": \"PEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.sourceBalance).to.eql(65); pm.expect(body.targetBalance).to.eql(25); pm.expect(pm.response.headers.get(\"Idempotency-Replayed\")).to.eql(\"false\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab13Receipt\", JSON.stringify(body));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab13EventId\", body.eventId);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab13EventPoll\", 0);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"lab13NotificationPoll\", 0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 · Replay de transferencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{lab13Run}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "transfer"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/transfers",
+            "description": "06 · Replay de transferencia",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceId\": \"{{sourceAccountId}}\",\n  \"targetId\": \"{{targetAccountId}}\",\n  \"amount\": \"25.00\",\n  \"currency\": \"PEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body).to.deep.eql(JSON.parse(pm.collectionVariables.get(\"lab13Receipt\"))); pm.expect(pm.response.headers.get(\"Idempotency-Replayed\")).to.eql(\"true\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 · Conflicto de clave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{lab13Run}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "transfer"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/transfers",
+            "description": "07 · Conflicto de clave",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceId\": \"{{sourceAccountId}}\",\n  \"targetId\": \"{{targetAccountId}}\",\n  \"amount\": \"26.00\",\n  \"currency\": \"PEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 · Saldo insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{lab13Run}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "insufficient"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/accounts/{{sourceAccountId}}/withdrawals",
+            "description": "08 · Saldo insuficiente",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"1000.00\",\n  \"currency\": \"PEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 · Verificar saldo 65",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/accounts/{{sourceAccountId}}",
+            "description": "09 · Verificar saldo 65"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.balance).to.eql(65);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 · Verificar saldo 25",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/accounts/{{targetAccountId}}",
+            "description": "10 · Verificar saldo 25"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.balance).to.eql(25);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 · Historial origen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/accounts/{{sourceAccountId}}/history?limit=100",
+            "description": "11 · Historial origen"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.length).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 · Reconciliación global",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/reports",
+            "description": "12 · Reconciliación global"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.reconciled).to.eql(true); pm.expect(body.transferNet).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 · Esperar evento SENT",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/events/{{lab13EventId}}",
+            "description": "Collection Runner/Newman: hasta 30 consultas separadas 500 ms. Send manual: repetir hasta estado final. Timeout de HTTP independiente de este límite."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const count = Number(pm.collectionVariables.get(\"lab13EventPoll\") || 0) + 1;",
+                  "pm.collectionVariables.set(\"lab13EventPoll\", count);",
+                  "const body = pm.response.json();",
+                  "const complete = pm.response.code === 200 && body.state === \"SENT\";",
+                  "pm.test(\"Respuesta de seguimiento válida\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (!complete && count < 30 && pm.response.code === 200) {",
+                  "    pm.execution.setNextRequest(pm.info.requestId);",
+                  "    setTimeout(() => {}, 500);",
+                  "} else {",
+                  "    pm.test(\"Estado final SENT antes del límite\", () => {",
+                  "        pm.expect(pm.response.code).to.eql(200);",
+                  "        pm.expect(body.state).to.eql(\"SENT\");",
+                  "    });",
+                  "    pm.collectionVariables.set(\"lab13EventPoll\", 0);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 · Esperar notificación DELIVERED",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/events/{{lab13EventId}}/notification",
+            "description": "Collection Runner/Newman: hasta 30 consultas separadas 500 ms. Send manual: repetir hasta estado final. Timeout de HTTP independiente de este límite."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const count = Number(pm.collectionVariables.get(\"lab13NotificationPoll\") || 0) + 1;",
+                  "pm.collectionVariables.set(\"lab13NotificationPoll\", count);",
+                  "const body = pm.response.json();",
+                  "const complete = pm.response.code === 200 && body.state === \"DELIVERED\";",
+                  "pm.test(\"Respuesta de seguimiento válida\", () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+                  "if (!complete && count < 30 && ([200,404].includes(pm.response.code))) {",
+                  "    pm.execution.setNextRequest(pm.info.requestId);",
+                  "    setTimeout(() => {}, 500);",
+                  "} else {",
+                  "    pm.test(\"Estado final DELIVERED antes del límite\", () => {",
+                  "        pm.expect(pm.response.code).to.eql(200);",
+                  "        pm.expect(body.state).to.eql(\"DELIVERED\");",
+                  "    });",
+                  "    pm.collectionVariables.set(\"lab13NotificationPoll\", 0);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 · Proveedor simulado sin fallos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab13/experiments/provider",
+            "description": "Solo dev/test; UUID independiente de la transferencia para no alterar su notificación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{$guid}}\",\n  \"delayMs\": 0,\n  \"failures\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.delivered).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "14 · Calidad, health y métricas",
+      "description": "Health ready requiere PostgreSQL/Kafka disponibles. Casos 400 esperados. Correlation ID se genera automáticamente para cada solicitud salvo el caso inválido.",
+      "item": [
+        {
+          "name": "Comisión STANDARD",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab14/fees?amount=100.50&plan=STANDARD",
+            "description": "Comisión STANDARD"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.fee).to.eql(1.01); pm.expect(body.total).to.eql(101.51);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comisión PREMIUM",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab14/fees?amount=100.50&plan=PREMIUM",
+            "description": "Comisión PREMIUM"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.fee).to.eql(0.25); pm.expect(body.total).to.eql(100.75);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importe inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab14/fees?amount=invalid",
+            "description": "Importe inválido"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Correlation ID inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "invalid"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lab14/fees?amount=100",
+            "description": "Correlation ID inválido"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.code).to.eql(\"CORRELATION\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/q/health/live",
+            "description": "Liveness"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.status).to.eql(\"UP\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/q/health/ready",
+            "description": "Readiness"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Contrato e invariantes\", () => {",
+                  "pm.expect(body.status).to.eql(\"UP\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Métricas Prometheus",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": "{{baseUrl}}/q/metrics",
+            "description": "Métricas Prometheus"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Contador de comisiones\", () => pm.expect(pm.response.text()).to.include(\"banking_fee_quotes_total\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

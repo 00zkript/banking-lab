@@ -547,3 +547,50 @@ Guía: ruta30/60/120min, seis problemas resueltos, trazas de búsquedas y cinco 
 invariantes y complejidad, Java vs framework/Laravel/NestJS, comandos, evidencia,
 glosario, diez preguntas con respuesta y ejercicio sin solución. Sin bloqueos.
 Fin de la ampliación solicitada; sin cambios al POM, infraestructura ni otros labs.
+
+
+## Colección Postman para laboratorios — 2026-12-13
+
+Estado: PASS. Solicitud explícita: colección importable para probar los laboratorios.
+Git inicial limpio, incluido Lab0 previo ya incorporado. Revisados reglas, índice,
+POM/wrapper/configuración, resources/DTO, scripts smoke y OpenAPI de la API existente.
+Skill aplicada: banking-verification. Plan: inventariar contratos → generar colección
+y entorno → validar esquema/scripts/rutas → ejecutar contra API → documentar.
+Sin cambios a código Java, endpoints, transacciones, dependencias ni infraestructura.
+
+Entregables: postman/Banking-Lab.postman_collection.json (v2.1, 15 carpetas,
+86 solicitudes), postman/Banking-Lab-Local.postman_environment.json (solo baseUrl),
+postman/README.md y enlace desde README principal. Variables de colección para IDs,
+UUID únicos por carpeta, encabezados de idempotencia/correlación, asserts positivos
+y negativos, seguimiento SENT/DELIVERED hasta 30 consultas separadas500ms.
+Carpetas autónomas para fixtures de ventas/checkout/Outbox/banca. Labs0-algoritmos,
+08 y10 son CLI; no se inventaron endpoints. No se apaga Kafka ni se borran datos.
+
+| Validación | Estado | Evidencia |
+|---|---|---|
+| JSON Schema oficial Postman Collection v2.1 | PASS | jsonschema.validate; variables declaradas y headers sin duplicados |
+| Rutas y métodos de negocio vs OpenAPI local | PASS | Todos coinciden con /q/openapi servido en localhost8080 |
+| Sintaxis scripts Postman | PASS | 93 scripts analizados con node vm.Script |
+| /q/health/ready | PASS | UP; datasource y canales Kafka disponibles |
+| Newman6.2.3 colección completa | PASS | 1 iteración,91 requests,164 assertions,0 fallos,6.6s |
+| git diff --check | PASS | Sin errores de whitespace |
+| UI Postman / suite Maven / SQL de efectos Kafka | NOT RUN | Validación de colección vía Newman; no se afirma nueva ejecución de esos checks |
+
+Comando final desde raíz:
+npm exec --offline --cache /tmp/banking-postman-npm --package=newman -- newman run
+postman/Banking-Lab.postman_collection.json -e postman/Banking-Lab-Local.postman_environment.json
+--timeout-request 45000 --timeout-script 5000 --reporters cli,json
+--reporter-json-export /tmp/banking-postman-run.json
+Salida CLI: /tmp/banking-postman-run.log. Comando real ejecutado en una sola línea.
+Instalación temporal Newman en /tmp; no cambia package.json/lockfiles del repositorio.
+Red/localhost restringidos en sandbox; consultas y Newman reintentados con permisos.
+
+Primera ejecución FAIL: SKU UUID en minúscula rechazado por contrato y Accept de métricas.
+Se corrigieron SKU a mayúscula; segunda ejecución dejó2 assertions fallidas solo en métricas,
+por Accept duplicado. Se consolidaron encabezados sin duplicados; tercera ejecución completa
+PASS164/0. Logs previos: /tmp/banking-postman-run-{initial,second}.{log,json}.
+Colección contiene86 requests distintas;91 ejecutadas por reintentos asíncronos.
+Se verificó replay exacto de checkout/transferencia, saldos65/25, stock, reconciliación,
+Outbox SENT y notificación DELIVERED. Ack HTTP de lab09/11 no certifica efectos locales:
+la guía remite a SQL/CLI para observar Inbox/DLQ. Se conservaron fixtures sintéticos y
+la aplicación/infraestructura preexistentes. Sin bloqueos; fin de esta solicitud.

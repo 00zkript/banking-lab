@@ -22,6 +22,10 @@ bash scripts/up.sh
 ./mvnw quarkus:dev
 ```
 
+**Postman:** importa la [colección](postman/Banking-Lab.postman_collection.json) y el
+[entorno local](postman/Banking-Lab-Local.postman_environment.json). Incluye 86 solicitudes
+con captura de IDs y tests. [Instrucciones de ejecución](postman/README.md).
+
 Swagger UI: <http://localhost:8080/q/swagger-ui/>. OpenAPI: <http://localhost:8080/q/openapi>.
 Catálogo: `/api/lab01/products`; `/hello` fue retirado.
 
